@@ -173,20 +173,20 @@ function testClientFromCardDoesNotRefetchIt() returns error? {
 }
 
 // Confirms RestClient satisfies the shared internal Client contract — not a
-// caller-facing capability (Client isn't public; see client.bal).
-// When JSON-RPC and gRPC land, their clients must satisfy it too.
+// caller-facing capability (ClientOperations is internal; see client.bal).
+// JsonRpcClient satisfies it too.
 @test:Config {}
 function testRestClientSatisfiesClientContract() returns error? {
     setNextRestResponse(defaultTaskJson());
-    Client c = check new RestClient(getServerBaseUrl());
+    ClientOperations c = check new RestClient(getServerBaseUrl());
     // Holding the concrete client as the contract type is the assertion: it
     // only compiles because RestClient satisfies the shared shape.
     Task _ = check c->getTask({id: "task-1"});
     test:assertEquals(getLastRestRequest().path, "/tasks/task-1");
 }
 
-// This release implements HTTP+JSON only, so a card offering nothing else
-// must fail at construction rather than at the first call.
+// A card offering neither JSON-RPC nor HTTP+JSON must fail at construction
+// rather than at the first call.
 @test:Config {}
 function testClientRejectsCardWithNoHttpJsonInterface() {
     AgentCard card = {
